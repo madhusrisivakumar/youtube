@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MyTube – Video Grid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #0f0f0f;
+      color: #f1f1f1;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f0f0f;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 24px;
+      border-bottom: 1px solid #272727;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      background: #ff0000;
+      border-radius: 6px;
+      width: 34px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-icon svg { width: 14px; height: 14px; }
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f1f1f1;
+      letter-spacing: -0.5px;
+    }
+
+    .search-bar {
+      flex: 1;
+      max-width: 480px;
+      display: flex;
+      margin: 0 auto;
+    }
+    .search-bar input {
+      flex: 1;
+      background: #121212;
+      border: 1px solid #383838;
+      border-right: none;
+      border-radius: 40px 0 0 40px;
+      padding: 8px 18px;
+      color: #f1f1f1;
+      font-size: 14px;
+      font-family: 'Roboto', sans-serif;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-bar input:focus { border-color: #1c62b9; }
+    .search-bar button {
+      background: #272727;
+      border: 1px solid #383838;
+      border-left: none;
+      border-radius: 0 40px 40px 0;
+      padding: 8px 18px;
+      color: #aaa;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .search-bar button:hover { background: #3f3f3f; color: #f1f1f1; }
+    .search-bar button svg { width: 18px; height: 18px; display: block; }
+
+    .header-actions { display: flex; gap: 10px; margin-left: auto; }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #aaa;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 50%;
+      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+    }
+    .icon-btn:hover { background: #272727; color: #f1f1f1; }
+    .icon-btn svg { width: 22px; height: 22px; }
+
+    /* ── EDIT BANNER ── */
+    .edit-banner {
+      background: #0d0d1e;
+      border-bottom: 1px solid #2a2a5a;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .edit-banner p { color: #8888cc; font-size: 13px; flex: 1; }
+    .edit-banner p svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+    .btn-edit-toggle {
+      background: #4444aa;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 18px;
+      font-size: 13px;
+      font-family: 'Roboto', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-edit-toggle:hover { background: #5555cc; }
+    .btn-edit-toggle.done { background: #2e7d32; }
+    .btn-edit-toggle.done:hover { background: #388e3c; }
+
+    /* ── MAIN LAYOUT ── */
+    main { padding: 20px 24px 60px; max-width: 1400px; margin: 0 auto; }
+
+    /* ── CHIPS ── */
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .chip {
+      background: #272727;
+      color: #f1f1f1;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-family: 'Roboto', sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .chip:hover { background: #3f3f3f; }
+    .chip.active { background: #f1f1f1; color: #0f0f0f; font-weight: 500; }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-size: 18px;
+      font-weight: 600;
+      color: #f1f1f1;
+      margin-bottom: 16px;
+    }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    /* ── VIDEO CARD ── */
+    .card-wrap { position: relative; }
+
+    .card {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .thumbnail {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+    .thumbnail img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    .thumbnail .fallback {
+      width: 100%;
+      height: 100%;
+      background: #1e1e2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .thumbnail .fallback svg { width: 40px; height: 40px; color: #555; }
+    .card:hover .thumbnail img { transform: scale(1.04); }
+
+    .duration {
+      position: absolute;
+      bottom: 7px;
+      right: 9px;
+      background: rgba(0, 0, 0, 0.85);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* ── META ── */
+    .meta {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 0 2px;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .info { flex: 1; min-width: 0; }
+    .video-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #f1f1f1;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .channel-name {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 3px;
+    }
+    .video-stats { font-size: 12px; color: #aaa; }
+
+    /* ── EDIT MODE ── */
+    .edit-mode .card-wrap { cursor: pointer; }
+    .edit-mode .card {
+      outline: 2px dashed #4444aa;
+      outline-offset: 3px;
+      border-radius: 12px;
+    }
+    .del-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      background: rgba(0,0,0,0.8);
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      transition: background 0.15s;
+    }
+    .del-btn:hover { background: #cc0000; }
+    .del-btn svg { width: 14px; height: 14px; }
+    .edit-mode .del-btn { display: flex; }
+
+    /* ── ADD CARD ── */
+    .add-card {
+      border: 2px dashed #383838;
+      border-radius: 12px;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: transparent;
+      color: #aaa;
+      font-size: 13px;
+      font-family: 'Roboto', sans-serif;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s, color 0.15s;
+      width: 100%;
+    }
+    .add-card:hover { border-color: #f1f1f1; color: #f1f1f1; }
+    .add-card svg { width: 32px; height: 32px; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      display: none;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #212121;
+      border: 1px solid #383838;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+    }
+    .modal h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #f1f1f1;
+      margin-bottom: 16px;
+    }
+    .form-group { margin-top: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 5px;
+    }
+    .form-group input {
+      width: 100%;
+      background: #121212;
+      border: 1px solid #383838;
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: #f1f1f1;
+      font-size: 13px;
+      font-family: 'Roboto', sans-serif;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-group input:focus { border-color: #1c62b9; }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: flex-end;
+    }
+    .btn-cancel {
+      background: transparent;
+      border: 1px solid #383838;
+      color: #aaa;
+      border-radius: 7px;
+      padding: 9px 20px;
+      cursor: pointer;
+      font-family: 'Roboto', sans-serif;
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+    .btn-cancel:hover { background: #2a2a2a; }
+    .btn-save {
+      background: #cc0000;
+      border: none;
+      color: #fff;
+      border-radius: 7px;
+      padding: 9px 20px;
+      cursor: pointer;
+      font-family: 'Roboto', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .btn-save:hover { background: #ff0000; }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: #555;
+    }
+    .empty svg { width: 48px; height: 48px; margin-bottom: 12px; }
+    .empty p { font-size: 15px; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f0f0f; }
+    ::-webkit-scrollbar-thumb { background: #383838; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">
+      <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="3,2 12,7 3,12" fill="white"/>
+      </svg>
+    </div>
+    <span class="logo-text">MyTube</span>
+  </a>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search videos…" />
+    <button aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="header-actions">
+    <button class="icon-btn" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </button>
+    <button class="icon-btn" aria-label="Profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+
+<!-- MAIN -->
+<main>
+  <!-- FILTER CHIPS -->
+  <div class="chips" id="chips">
+    <button class="chip active" onclick="filterChip(this,'All')">All</button>
+    <button class="chip" onclick="filterChip(this,'Music')">Music</button>
+    <button class="chip" onclick="filterChip(this,'Gaming')">Gaming</button>
+    <button class="chip" onclick="filterChip(this,'Tech')">Tech</button>
+    <button class="chip" onclick="filterChip(this,'Comedy')">Comedy</button>
+    <button class="chip" onclick="filterChip(this,'Sports')">Sports</button>
+    <button class="chip" onclick="filterChip(this,'News')">News</button>
+    <button class="chip" onclick="filterChip(this,'Education')">Education</button>
+  </div>
+
+  <p class="section-label">Recommended</p>
+  <div class="grid" id="videoGrid"></div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">Add video</h3>
+    <div class="form-group">
+      <label>YouTube URL *</label>
+      <input type="url" id="fUrl" placeholder="https://www.youtube.com/watch?v=..." />
+    </div>
+    <div class="form-group">
+      <label>Title *</label>
+      <input type="text" id="fTitle" placeholder="Video title" />
+    </div>
+    <div class="form-group">
+      <label>Channel name</label>
+      <input type="text" id="fChannel" placeholder="Channel name" />
+    </div>
+    <div class="form-group">
+      <label>Duration (e.g. 10:23)</label>
+      <input type="text" id="fDuration" placeholder="10:23" />
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <input type="text" id="fCategory" placeholder="Music, Gaming, Tech…" />
+    </div>
+    <div class="form-group">
+      <label>Custom thumbnail URL (optional — auto-loads from YouTube if blank)</label>
+      <input type="url" id="fThumb" placeholder="https://…" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveVideo()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── DATA ── */
+  const AVATAR_COLORS = [
+    '#cc0000','#1565c0','#2e7d32','#6a1b9a',
+    '#e65100','#00695c','#ad1457','#4527a0','#37474f'
+  ];
+
+  let videos = [
+    { id:1, url:'https://youtu.be/t0Q2otsqC4I?si=cGfOYehfgOQtBgZy',  title:'Tom and Jerry',          channel:'Rick Astley',    duration:'3:32', category:'cartoon',     thumb:'' },
+    { id:2, url:'https://youtu.be/upEVUu0rTpo?si=Z0VfEFH_nn2cbIDP',  title:'SpongeBob',                     channel:'jawed',          duration:'0:19', category:'cartoon',      thumb:'' },
+    { id:3, url:'https://youtu.be/x2juH8lbtgM?si=iKQanKjbvOxNb83g',  title:'Shinchan',                     channel:'PSY',            duration:'4:13', category:'cartoon',     thumb:'' },
+    { id:4, url:'https://youtu.be/rdELrdOK-EA?si=bK9wtLN3WjtQttJX',  title:'Doraemon',        channel:'Luis Fonsi',     duration:'4:42', category:'cartoon',     thumb:'' },
+    { id:5, url:'https://youtu.be/LJlCLDNkIxw?si=DXQKY4IssFFeJsai',  title:'Mickey Mouse',               channel:'Ed Sheeran',     duration:'4:44', category:'cartoon',     thumb:'' },
+    { id:6, url:'https://youtu.be/jlPEw71Ly60?si=41LLtzuSGXnSkRjq',  title:'Ben 10',            channel:'Justin Bieber',  duration:'3:41', category:'cartoon',     thumb:'' },
+    { id:7, url:'https://youtu.be/y0Z2ARk0Oss?si=wt48x6VvTxuOfDnQ',  title:'Oggy',                 channel:'Katy Perry',     duration:'4:33', category:'cartoon',     thumb:'' },
+    { id:8, url:'https://youtu.be/T6iouWBSxuw?si=JKypN-LHa-YWZ4pZ',  title:'Pokemon',                      channel:'Taylor Swift',   duration:'3:39', category:'',     thumb:'' },
+  ]
+  let nextId     = 100;
+  let editMode   = false;
+  let editTarget = null;
+  let activeCategory = 'All';
+  let searchQuery    = '';
+
+  /* ── HELPERS ── */
+  function getVideoId(url) {
+    const m = url.match(/[?&]v=([^&#]+)/) || url.match(/youtu\.be\/([^?&#]+)/);
+    return m ? m[1] : null;
+  }
+
+  function getThumb(v) {
+    if (v.thumb) return v.thumb;
+    const vid = getVideoId(v.url);
+    return vid ? `https://img.youtube.com/vi/${vid}/hqdefault.jpg` : '';
+  }
+
+  function initials(name) {
+    return name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  }
+
+  function avatarColor(i) { return AVATAR_COLORS[i % AVATAR_COLORS.length]; }
+
+  function fakeViews() {
+    const n = Math.floor(Math.random() * 900 + 100);
+    return n >= 1000 ? (n / 1000).toFixed(1) + 'M' : n + 'K';
+  }
+
+  /* ── RENDER ── */
+  function renderGrid() {
+    const grid = document.getElementById('videoGrid');
+    grid.className = 'grid' + (editMode ? ' edit-mode' : '');
+    grid.innerHTML = '';
+
+    const filtered = videos.filter(v => {
+      const catOk   = activeCategory === 'All' || v.category === activeCategory;
+      const q       = searchQuery.toLowerCase();
+      const searchOk = !q || v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q);
+      return catOk && searchOk;
+    });
+
+    if (!filtered.length && !editMode) {
+      grid.innerHTML = `
+        <div class="empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="M10 9l5 3-5 3V9z"/>
+          </svg>
+          <p>No videos found</p>
+        </div>`;
+      return;
+    }
+
+    filtered.forEach((v, i) => {
+      const thumb = getThumb(v);
+      const wrap  = document.createElement('div');
+      wrap.className = 'card-wrap';
+
+      const thumbHtml = thumb
+        ? `<img src="${thumb}" alt="${escHtml(v.title)}" loading="lazy"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+           /><div class="fallback" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="M10 9l5 3-5 3V9z"/>
+              </svg>
+            </div>`
+        : `<div class="fallback">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="M10 9l5 3-5 3V9z"/>
+              </svg>
+            </div>`;
+
+      wrap.innerHTML = `
+        <a class="card" href="${escHtml(v.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="thumbnail">
+            ${thumbHtml}
+            <span class="duration">${escHtml(v.duration)}</span>
+          </div>
+          <div class="meta">
+            <div class="avatar" style="background:${avatarColor(i)}">${initials(v.channel)}</div>
+            <div class="info">
+              <div class="video-title">${escHtml(v.title)}</div>
+              <div class="channel-name">${escHtml(v.channel)}</div>
+              <div class="video-stats">${escHtml(v.category)} · ${fakeViews()} views</div>
+            </div>
+          </div>
+        </a>
+        <button class="del-btn" aria-label="Delete video" data-id="${v.id}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>`;
+
+      /* Edit-mode click on card opens modal */
+      if (editMode) {
+        wrap.querySelector('.card').addEventListener('click', e => {
+          e.preventDefault();
+          openEditModal(v.id);
+        });
+      }
+
+      /* Delete button */
+      wrap.querySelector('.del-btn').addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (confirm('Remove this video?')) {
+          videos = videos.filter(x => x.id !== v.id);
+          renderGrid();
+        }
+      });
+
+      grid.appendChild(wrap);
+    });
+
+    /* Add card in edit mode */
+    if (editMode) {
+      const addWrap = document.createElement('div');
+      addWrap.innerHTML = `
+        <button class="add-card" aria-label="Add video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          Add video
+        </button>`;
+      addWrap.querySelector('.add-card').addEventListener('click', openAddModal);
+      grid.appendChild(addWrap);
+    }
+  }
+
+  /* ── ESCAPE HTML ── */
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ── EDIT MODE ── */
+  function toggleEditMode() {
+    editMode = !editMode;
+    const btn = document.getElementById('editToggleBtn');
+    if (editMode) {
+      btn.textContent = 'Done editing';
+      btn.classList.add('done');
+    } else {
+      btn.textContent = 'Edit videos';
+      btn.classList.remove('done');
+    }
+    renderGrid();
+  }
+
+  /* ── FILTER / SEARCH ── */
+  function filterChip(el, cat) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    activeCategory = cat;
+    renderGrid();
+  }
+
+  document.getElementById('searchInput').addEventListener('input', function () {
+    searchQuery = this.value;
+    renderGrid();
+  });
+
+  /* ── MODAL ── */
+  function openAddModal() {
+    editTarget = null;
+    document.getElementById('modalTitle').textContent = 'Add video';
+    ['fUrl','fTitle','fChannel','fDuration','fCategory','fThumb'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function openEditModal(id) {
+    const v = videos.find(x => x.id === id);
+    if (!v) return;
+    editTarget = id;
+    document.getElementById('modalTitle').textContent = 'Edit video';
+    document.getElementById('fUrl').value      = v.url;
+    document.getElementById('fTitle').value    = v.title;
+    document.getElementById('fChannel').value  = v.channel;
+    document.getElementById('fDuration').value = v.duration;
+    document.getElementById('fCategory').value = v.category;
+    document.getElementById('fThumb').value    = v.thumb || '';
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  /* Close modal on overlay click */
+  document.getElementById('modal').addEventListener('click', function (e) {
+    if (e.target === this) closeModal();
+  });
+
+  function saveVideo() {
+    const url      = document.getElementById('fUrl').value.trim();
+    const title    = document.getElementById('fTitle').value.trim();
+    const channel  = document.getElementById('fChannel').value.trim() || 'Unknown';
+    const duration = document.getElementById('fDuration').value.trim() || '0:00';
+    const category = document.getElementById('fCategory').value.trim() || 'General';
+    const thumb    = document.getElementById('fThumb').value.trim();
+
+    if (!url)   { alert('Please enter a YouTube URL.');  return; }
+    if (!title) { alert('Please enter a video title.'); return; }
+
+    if (editTarget !== null) {
+      const v = videos.find(x => x.id === editTarget);
+      if (v) Object.assign(v, { url, title, channel, duration, category, thumb });
+    } else {
+      videos.push({ id: nextId++, url, title, channel, duration, category, thumb });
+    }
+
+    closeModal();
+    renderGrid();
+  }
+
+  
+  renderGrid();
+</script>
+</body>
+</html>
